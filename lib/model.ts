@@ -56,6 +56,58 @@
 //   days or weeks, derived from the protocol's own record (category, first chain, TVL, age) —
 //   never from a hand-written list of names. The steps never promise an airdrop: they position
 //   a reader if the protocol launches a token, and say so in the dashboard.
+//
+//   How each plan is derived, in full — every number below comes from the protocol's own
+//   record, so a reader can check any step against the snapshot and the code:
+//   * Capital — one farm position's size follows the protocol's TVL, because a position that
+//     is invisible next to the pool cannot be the position the plan is about: TVL of $5B or
+//     more takes $250; $1B–$5B takes $150; $100M–$1B takes $100; anything smaller takes $50.
+//     The same capital is used in every step of that protocol's plan, so the plan is
+//     internally consistent: the supply, the borrow, the swap and the hold all move the same
+//     amount of money.
+//   * Gas — what one transaction costs, by the protocol's first chain, because the chain is
+//     the biggest single difference in what farming costs: Ethereum about $8 to $15; Solana
+//     about $0.10; Base, Arbitrum, Optimism and Ink about $0.50 to $2; Binance, Tron,
+//     Avalanche and Polygon about $0.30 to $1; any other chain about $1 to $3. Every step
+//     that moves money names this gas figure, so the reader sees the true cost of the plan,
+//     not just the capital it locks up.
+//   * Hold — how long to keep the position open, from the protocol's age: under 180 days
+//     takes 60 days (a young protocol needs a longer qualifying window before its activity
+//     can be read); 180–365 days takes 45 days; over a year takes 30 days; unknown age
+//     takes 30 days. The hold is the plan's longest commitment, and it is the step that
+//     turns a one-off deposit into a record of use.
+//   * First action — the category's own first move, in words a farmer can follow: lending
+//     and CDP supply USDC and keep the position open; DEX and yield provide liquidity to the
+//     main pool; bridges move USDC across and use it in the app; staking stakes the chain's
+//     asset and keeps the receipt token; perps deposit USDC as margin and open one small
+//     hedge; prediction funds one market position; curators deposit into a vault and keep
+//     the shares; stablecoins mint or deposit the stable asset; RWA mints the yield-bearing
+//     asset; insurance buys cover and keeps the policy active. Anything else deposits USDC
+//     and keeps the position open.
+//   * Second action — the move that proves the wallet actually uses the product instead of
+//     parking capital in it: lending borrows a fifth of the supply and repays it a week
+//     later; DEX swaps a fifth through the main pool once; bridges use the bridged funds in
+//     an app within a day; staking restakes its rewards for one full cycle; perps close the
+//     hedge after a week and open a fresh small position; prediction settles one market and
+//     opens a second the following week; curators move a fifth between two vaults once;
+//     stablecoins redeem a small part and re-deposit a week later; RWA claims the yield once
+//     and holds for the next payout; insurance files a test claim only if a covered event
+//     happens, otherwise renews on time.
+//   * The eight steps, in order — (1) a fresh wallet with only the farming funds, seed
+//     phrase kept offline, under $3 of gas, 5 minutes; (2) the category's first action,
+//     the capital plus the chain's gas, 15 minutes to set up; (3) the category's second
+//     action, the chain's gas, 10 minutes; (4) one qualifying action a week, the chain's
+//     gas a week, 10 minutes a week; (5) hold the position for the hold period, the capital
+//     stays in the position, 30/45/60 days; (6) check the protocol's own points or rewards
+//     page once a week, no fee, 10 minutes a week; (7) take part once if the protocol opens
+//     a vote, a feedback round or a testnet, the chain's gas, 10 minutes; (8) keep a farm
+//     log of the wallet, the dates and every transaction, then unwind in two or three
+//     withdrawals and claim only from the link the protocol itself publishes — nothing but
+//     the log, and never pay to claim.
+//   Every step is trimmed to 20–600 characters by stepText, which also appends "Cost:" and
+//   "Time:" to each one, so the gate's farm_steps shape (3–12 steps, 20–600 chars each) is
+//   met by construction, not by luck. No step names a token, a date, or a reward the
+//   snapshot does not support — the plan is a farming position, not a promise.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
